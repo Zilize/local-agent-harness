@@ -1,0 +1,134 @@
+{
+  "id": "workspace-ops",
+  "name": "Workspace Operations",
+  "version": "1.0.0",
+  "description": "Provides real local workspace file listing, text search, line-ranged reading, writing/patching, git status/diff, and allowlisted command execution.",
+  "category": "capability",
+  "entry": "index.mjs",
+  "hooks": [],
+  "tools": [
+    {
+      "name": "ws_list_files",
+      "description": "List files and directories inside the bound local workspace.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "subpath": { "type": "string", "description": "Optional relative subdirectory path" },
+          "maxDepth": { "type": "integer", "description": "Maximum directory traversal depth (default 3)" }
+        }
+      }
+    },
+    {
+      "name": "ws_search_text",
+      "description": "Search text across files in the local workspace and return matching file paths and line numbers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "description": "Text or pattern to search for" },
+          "subpath": { "type": "string", "description": "Optional relative subdirectory to restrict search" },
+          "maxMatches": { "type": "integer", "description": "Maximum matches to return (default 30)" }
+        },
+        "required": ["query"]
+      }
+    },
+    {
+      "name": "ws_read_file",
+      "description": "Read a text file inside the local workspace with optional 1-indexed line range.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "Relative file path inside workspace" },
+          "startLine": { "type": "integer", "description": "1-indexed start line (default 1)" },
+          "endLine": { "type": "integer", "description": "1-indexed inclusive end line" }
+        },
+        "required": ["path"]
+      }
+    },
+    {
+      "name": "ws_write_file",
+      "description": "Create or overwrite a text file inside the local workspace.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "Relative file path inside workspace" },
+          "content": { "type": "string", "description": "Full text content to write" }
+        },
+        "required": ["path", "content"]
+      }
+    },
+    {
+      "name": "ws_patch_file",
+      "description": "Apply a targeted exact-match text replacement to a file inside the local workspace.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string", "description": "Relative file path inside workspace" },
+          "oldText": { "type": "string", "description": "Exact existing snippet to replace" },
+          "newText": { "type": "string", "description": "Replacement snippet" }
+        },
+        "required": ["path", "oldText", "newText"]
+      }
+    },
+    {
+      "name": "ws_git_status",
+      "description": "Inspect git status and diff stat in the local workspace.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "ws_run_command",
+      "description": "Execute an allowlisted local CLI command (no shell) inside the workspace directory.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "command": { "type": "string", "description": "Executable name (must be allowlisted)" },
+          "args": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Command arguments array"
+          }
+        },
+        "required": ["command"]
+      }
+    }
+  ],
+  "permissions": {
+    "workspaceRead": true,
+    "workspaceWrite": true,
+    "allowedCommands": ["git", "node", "wc", "ls", "pnpm", "npm", "pytest"]
+  },
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "readOnly": {
+        "type": "boolean",
+        "description": "When true, blocks ws_write_file and ws_patch_file immediately"
+      },
+      "maxReadLines": {
+        "type": "integer",
+        "description": "Maximum lines returned per ws_read_file call"
+      },
+      "allowCommands": {
+        "type": "boolean",
+        "description": "Allow or disable ws_run_command execution"
+      },
+      "allowedCommands": {
+        "type": "array",
+        "description": "Subset of manifest-permitted executables allowed for ws_run_command"
+      },
+      "maxFileBytes": {
+        "type": "integer",
+        "description": "Maximum file size in bytes for read/write"
+      }
+    }
+  },
+  "defaultConfig": {
+    "readOnly": false,
+    "maxReadLines": 200,
+    "allowCommands": true,
+    "allowedCommands": ["git", "node", "wc"],
+    "maxFileBytes": 262144
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "policy-guard",
+  "name": "Policy, Approval & Output Review Guard",
+  "version": "1.0.0",
+  "description": "Intervenes in the Agent Loop via before_llm, before_tool, and after_tool hooks to enforce path protection, require user approval for risky writes/commands, and redact leaked secrets from tool outputs.",
+  "category": "intervention",
+  "entry": "index.mjs",
+  "hooks": ["before_llm", "before_tool", "after_tool"],
+  "tools": [],
+  "permissions": {},
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "requireApprovalForWrite": {
+        "type": "boolean",
+        "description": "Require interactive user approval before ws_write_file or ws_patch_file"
+      },
+      "requireApprovalForCommand": {
+        "type": "boolean",
+        "description": "Require interactive user approval before ws_run_command"
+      },
+      "blockedPathPatterns": {
+        "type": "array",
+        "description": "Substrings/patterns blocked from tool file access (e.g. .env, .git/, .key)"
+      },
+      "redactSecretsInToolOutput": {
+        "type": "boolean",
+        "description": "Automatically redact API keys, tokens, and private keys in tool outputs before returning to the LLM"
+      },
+      "injectPolicyPrompt": {
+        "type": "boolean",
+        "description": "Inject active runtime policy rules into before_llm context"
+      },
+      "customReminder": {
+        "type": "string",
+        "description": "Optional custom policy instruction dynamically injected on each step"
+      }
+    }
+  },
+  "defaultConfig": {
+    "requireApprovalForWrite": true,
+    "requireApprovalForCommand": true,
+    "blockedPathPatterns": [".env", ".git/", "id_rsa", ".pem", ".key"],
+    "redactSecretsInToolOutput": true,
+    "injectPolicyPrompt": true,
+    "customReminder": ""
+  }
+}

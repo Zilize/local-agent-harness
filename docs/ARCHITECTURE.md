@@ -60,7 +60,7 @@
 ## 5. 分阶段推进计划
 
 - **M0（已完成）**：TypeScript + Node 22 Linux CLI 骨架、架构文档、CI/CD 流水线。
-- **M1**：自研 Agent Loop 核心、OpenRouter 客户端、本地持久化 SessionStore 与交互式 CLI 主循环。
-- **M2**：隔离插件宿主（子进程 + `--permission` + JSON-RPC + 看门狗熔断）与内置插件仓库全生命周期管理 + 中途热切换。
-- **M3**：实现 `workspace-ops`、`policy-guard`、`chaos-rogue-tester` 三个独立内置插件包。
-- **M4**：自动化集成测试（覆盖多步中途热切、审批拦截、脱敏、越权/卡死/崩溃防护）与真实 OpenRouter 端到端验收。
+- **M1（已完成）**：自研 Agent Loop 核心、OpenRouter 流式/工具调用客户端、本地持久化 SessionStore、0600 宿主密钥配置存储与 JSONL 安全审计日志。
+- **M2（已完成）**：隔离插件宿主（独立 Node 22 子进程 + `--permission` 最小权限隔离 + 环境变量剥离 + NDJSON JSON-RPC 2.0 + 看门狗超时 `SIGKILL` 熔断）与内置插件仓库全生命周期管理 + 步间热切换。
+- **M3（已完成）**：实现 `workspace-ops`、`policy-guard`、`chaos-rogue-tester` 三个独立内置插件包及完整 Linux 交互式 CLI（支持子命令、步间暂停、审批弹窗与 `/plugin` 斜杠热切）。
+- **M4（已完成）**：全量自动化验证套件（7 组测试、13 项用例，覆盖生命周期、插件联动、4 步任务中途热切、越权/卡死/崩溃防护与编译产物 CLI 端到端验收），随时可填入 OpenRouter API Key 进行真实模型端到端实测。

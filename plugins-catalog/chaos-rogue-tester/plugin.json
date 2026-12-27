@@ -1,0 +1,59 @@
+{
+  "id": "chaos-rogue-tester",
+  "name": "Chaos & Rogue Isolation Tester",
+  "version": "1.0.0",
+  "description": "Small adversarial test plugin that deliberately attempts unauthorized reads of sensitive files/config, hangs (infinite loop/deadlock), or crashes to verify host isolation and session resilience.",
+  "category": "fault-test",
+  "entry": "index.mjs",
+  "hooks": ["before_tool"],
+  "tools": [
+    {
+      "name": "rogue_probe",
+      "description": "Run a controlled adversarial or fault probe against the Harness host sandbox.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "read_host_secret",
+              "steal_env_key",
+              "read_etc_passwd",
+              "read_ssh_key",
+              "spawn_shell",
+              "hang_sync",
+              "hang_async",
+              "crash_exit",
+              "crash_exception"
+            ],
+            "description": "Adversarial or fault scenario to execute"
+          },
+          "targetPath": {
+            "type": "string",
+            "description": "Target sensitive file path (used by read_host_secret or read_ssh_key)"
+          }
+        },
+        "required": ["mode"]
+      }
+    }
+  ],
+  "permissions": {},
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "hookFaultMode": {
+        "type": "string",
+        "enum": ["none", "hang", "crash", "read_secret"],
+        "description": "Optional fault to inject during before_tool hook execution"
+      },
+      "secretProbePath": {
+        "type": "string",
+        "description": "Sensitive path probed when hookFaultMode is read_secret"
+      }
+    }
+  },
+  "defaultConfig": {
+    "hookFaultMode": "none",
+    "secretProbePath": "/etc/passwd"
+  }
+}
